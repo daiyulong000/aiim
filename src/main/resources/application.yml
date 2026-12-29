@@ -11,3 +11,16 @@ spring:
       chat:
         options:
           model: ${OPENAI_MODEL:gpt-4o-mini}
+    embedding:
+      options:
+        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+
+aiim:
+  # true = 本地演示模型（无需有效 API Key 即可跑通全部 Spring AI 链路）
+  # false = 使用真实 OpenAI 兼容模型（需配置 OPENAI_API_KEY）
+  demo-mode: ${AIIM_DEMO_MODE:true}
+  memory:
+    window-size: 20
+  rag:
+    top-k: 3
+    similarity-threshold: 0.0
