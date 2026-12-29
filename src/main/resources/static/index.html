@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云栖酒店 · Spring AI 学习实验室</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>云栖酒店 · Spring AI 学习实验室</h1>
+    <p>Spring Boot 4.2.1 + Spring AI 2.1.1 · 前后端联动演示</p>
+  </div>
+  <span id="modeBadge" class="badge">检测中...</span>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="chat">1 基础对话</button>
+  <button class="tab" data-tab="stream">2 流式输出</button>
+  <button class="tab" data-tab="template">3 Prompt 模板</button>
+  <button class="tab" data-tab="structured">4 结构化输出</button>
+  <button class="tab" data-tab="memory">5 对话记忆</button>
+  <button class="tab" data-tab="agent">6 工具调用</button>
+  <button class="tab" data-tab="rag">7 RAG 知识库</button>
+  <button class="tab" data-tab="data">8 酒店业务</button>
+</nav>
+
+<main>
+  <section class="panel active" id="panel-chat">
+    <div class="info">
+      <h2>基础对话 · ChatClient</h2>
+      <p>通过 <code>ChatClient.prompt().user(...).call().content()</code> 调用模型，配置类 <code>ChatClientConfig</code> 注入默认 System Prompt（云栖酒店 AI 顾问）。</p>
+      <p class="api">POST /api/ai/chat</p>
+    </div>
+    <div class="form-row">
+      <input id="chat-input" type="text" placeholder="例如：酒店有哪些房型？" value="酒店有哪些房型？">
+      <button onclick="sendChat()">发送</button>
+    </div>
+    <div class="result" id="chat-result">等待请求...</div>
+  </section>
+
+  <section class="panel" id="panel-stream">
+    <div class="info">
+      <h2>流式输出 · Streaming / SSE</h2>
+      <p>调用 <code>.stream().content()</code> 返回 <code>Flux&lt;String&gt;</code>，Controller 以 <code>text/event-stream</code> 推送，前端逐块追加，实现打字机效果。</p>
+      <p class="api">POST /api/ai/stream</p>
+    </div>
+    <div class="form-row">
+      <input id="stream-input" type="text" placeholder="例如：介绍一下云栖酒店" value="介绍一下云栖酒店">
+      <button onclick="sendStream()">流式生成</button>
+    </div>
+    <div class="result" id="stream-result">等待请求...</div>
+  </section>
+
+  <section class="panel" id="panel-template">
+    <div class="info">
+      <h2>Prompt 模板 · PromptTemplate</h2>
+      <p>使用 <code>PromptTemplate.builder().template(...).render(Map)</code> 将客人姓名、房型、天数、事由参数化填充，再发送给 ChatClient，避免手写字符串拼接。</p>
+      <p class="api">POST /api/ai/prompt-template</p>
+    </div>
+    <div class="grid-form">
+      <label>客人姓名 <input id="tpl-guest" value="张伟"></label>
+      <label>房型 <input id="tpl-room" value="豪华江景大床房"></label>
+      <label>入住晚数 <input id="tpl-nights" type="number" value="3"></label>
+      <label>入住事由 <input id="tpl-occasion" value="周年纪念"></label>
+    </div>
+    <button onclick="sendTemplate()">生成欢迎词</button>
+    <div class="sub-title">渲染后的 Prompt</div>
+    <div class="result muted" id="tpl-prompt">等待请求...</div>
+    <div class="sub-title">模型输出</div>
+    <div class="result" id="tpl-result">等待请求...</div>
+  </section>
+
+  <section class="panel" id="panel-structured">
+    <div class="info">
+      <h2>结构化输出 · Structured Output</h2>
+      <p>通过 <code>.call().entity(HotelRecommendation.class)</code> 让模型直接返回 JSON 并自动反序列化为 Java record，省去手工解析。</p>
+      <p class="api">POST /api/ai/recommend</p>
+    </div>
+    <div class="grid-form">
+      <label>需求描述 <input id="rec-query" value="想要安静、能看江景、含早餐"></label>
+      <label>入住人数 <input id="rec-guests" type="number" value="2"></label>
+      <label>每晚预算 ¥ <input id="rec-budget" type="number" value="1000"></label>
+    </div>
+    <button onclick="sendRecommend()">获取推荐</button>
+    <div class="result" id="rec-result">等待请求...</div>
+  </section>
+
+  <section class="panel" id="panel-memory">
+    <div class="info">
+      <h2>对话记忆 · ChatMemoryAdvisor</h2>
+      <p><code>MessageWindowChatMemory</code> + <code>MessageChatMemoryAdvisor</code> 按 <code>conversationId</code> 保存多轮上下文，可连续追问（先说「我住 2 晚」，再问「帮我推荐」）。</p>
+      <p class="api">POST /api/ai/memory</p>
+    </div>
+    <div class="form-row">
+      <input id="mem-session" value="demo-session-001" placeholder="会话 ID">
+      <input id="mem-input" placeholder="输入消息，例如：我打算住 2 晚" value="我打算住 2 晚">
+      <button onclick="sendMemory()">发送</button>
+    </div>
+    <div class="result" id="mem-result">等待请求...</div>
+  </section>
+
+  <section class="panel" id="panel-agent">
+    <div class="info">
+      <h2>工具调用 · Function Calling</h2>
+      <p><code>HotelTools</code> 用 <code>@Tool(description=...)</code> 声明查房态、查价格、创建预订、查订单四个工具；真实模型通过 <code>ToolCallbacks.from(hotelTools)</code> 自主决策调用。</p>
+      <p class="api">POST /api/ai/agent</p>
+      <p class="hint">可试：「查询可订房型」「R201 多少钱」「预订 R201 2 晚」「查订单 BK-XXXXXXXX」</p>
+    </div>
+    <div class="form-row">
+      <input id="agent-input" value="查询可订房型">
+      <button onclick="sendAgent()">执行</button>
+    </div>
+    <div class="sub-title">工具调用轨迹</div>
+    <div class="result muted" id="agent-tools">等待请求...</div>
+    <div class="sub-title">回答</div>
+    <div class="result" id="agent-result">等待请求...</div>
+  </section>
+
+  <section class="panel" id="panel-rag">
+    <div class="info">
+      <h2>RAG 检索增强 · VectorStore + QuestionAnswerAdvisor</h2>
+      <p>知识库启动时将 7 篇酒店政策文档经 <code>EmbeddingModel</code> 向量化写入 <code>SimpleVectorStore</code>；<code>QuestionAnswerAdvisor</code> 检索 Top-K 文档注入 Prompt，让回答有据可依。可试问「早餐几点」「宠物可以入住吗」。</p>
+      <p class="api">POST /api/ai/rag · POST /api/ai/rag/search</p>
+    </div>
+    <div class="form-row">
+      <input id="rag-input" value="早餐几点开始？可以带宠物吗？">
+      <button onclick="sendRag()">知识库问答</button>
+    </div>
+    <div class="result" id="rag-result">等待请求...</div>
+    <div class="sub-title">向量检索命中文档（相似度）</div>
+    <div class="result muted" id="rag-hits">等待请求...</div>
+  </section>
+
+  <section class="panel" id="panel-data">
+    <div class="info">
+      <h2>酒店业务数据 · 与 AI 工具共享同一数据源</h2>
+      <p><code>HotelService</code> 维护内存房态与订单，既供 REST API 使用，也供 <code>@Tool</code> 调用，便于对比「手动操作」与「AI 自动调用工具」的结果。</p>
+      <p class="api">GET /api/hotel/rooms · GET /api/hotel/bookings · POST /api/hotel/bookings</p>
+    </div>
+    <button onclick="loadHotelData()">刷新数据</button>
+    <div class="sub-title">房型列表</div>
+    <div class="result" id="hotel-rooms">等待请求...</div>
+    <div class="sub-title">订单列表</div>
+    <div class="result" id="hotel-bookings">等待请求...</div>
+    <div class="form-row" style="margin-top:12px">
+      <input id="bk-room" value="R101" placeholder="房间编号">
+      <input id="bk-guest" value="李娜" placeholder="客人姓名">
+      <input id="bk-nights" type="number" value="2" placeholder="晚数">
+      <button onclick="createBooking()">手动创建订单</button>
+    </div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
