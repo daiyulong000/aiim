@@ -37,6 +37,7 @@ Thumbs.db
 ### Env / Secrets ###
 .env
 *.local
+src/main/resources/application-local.yml
 
 ### WorkBuddy ###
 .workbuddy/

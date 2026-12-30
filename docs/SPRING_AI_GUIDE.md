@@ -13,8 +13,10 @@ mvn spring-boot:run
 
 | 模式 | 配置 | 说明 |
 | --- | --- | --- |
-| 演示模式（默认） | `aiim.demo-mode=true` | 使用 `LocalDemoChatModel` + `LocalDemoEmbeddingModel`，无需有效 API Key 即可跑通全部 Spring AI 链路（含真实向量检索与 SSE 流式） |
-| 真实模型 | `set OPENAI_API_KEY=真实密钥` + `set AIIM_DEMO_MODE=false` | 使用 OpenAI 兼容模型与 Embedding 模型；可通过 `OPENAI_BASE_URL` / `OPENAI_MODEL` 对接阿里云百炼等兼容端点 |
+| 千问真实模型（默认） | `aiim.demo-mode=false` + `QWEN_API_KEY` | 经 `spring-ai-starter-model-openai` 的 OpenAI 兼容模式调用千问：默认 `qwen-plus` + `text-embedding-v3`，端点 `https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1`（密钥放 `application-local.yml` 或环境变量，不入库） |
+| 演示模式 | `set AIIM_DEMO_MODE=true` | 使用 `LocalDemoChatModel` + `LocalDemoEmbeddingModel`，无需有效 API Key 即可跑通全部 Spring AI 链路（含真实向量检索与 SSE 流式） |
+
+可选环境变量：`QWEN_BASE_URL`、`QWEN_MODEL`（如 `qwen-max`、`qwen4-max`）、`QWEN_EMBEDDING_MODEL`（如 `text-embedding-v4`）。
 
 查看当前模式：`GET /api/ai/status`。
 

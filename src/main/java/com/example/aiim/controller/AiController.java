@@ -30,6 +30,12 @@ public class AiController {
     private final HotelAiService aiService;
     private final boolean demoMode;
 
+    @Value("${spring.ai.openai.chat.options.model:qwen-plus}")
+    private String chatModel;
+
+    @Value("${spring.ai.openai.embedding.options.model:text-embedding-v3}")
+    private String embeddingModel;
+
     public AiController(HotelAiService aiService, @Value("${aiim.demo-mode:true}") boolean demoMode) {
         this.aiService = aiService;
         this.demoMode = demoMode;
@@ -79,8 +85,11 @@ public class AiController {
     public Map<String, Object> status() {
         return Map.of(
                 "mode", demoMode ? "demo" : "live",
+                "provider", "qwen",
+                "chatModel", demoMode ? "local-demo" : chatModel,
+                "embeddingModel", demoMode ? "local-demo" : embeddingModel,
                 "description", demoMode
                         ? "本地演示模型：无需有效 API Key，可完整体验 ChatClient/流式/结构化输出/记忆/工具/RAG"
-                        : "真实 OpenAI 兼容模型：由 OPENAI_API_KEY 驱动");
+                        : "千问真实模型：由 QWEN_API_KEY 驱动（OpenAI 兼容模式）");
     }
 }

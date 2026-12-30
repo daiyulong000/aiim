@@ -11,21 +11,30 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "aiim.demo-mode=true")
 @AutoConfigureMockMvc
 class SpringAiFeaturesTest {
 
     @Autowired
     private MockMvc mockMvc;
 
+    @org.springframework.beans.factory.annotation.Value("${spring.ai.openai.chat.options.model}")
+    private String chatModel;
+
+    @org.springframework.beans.factory.annotation.Value("${spring.ai.openai.embedding.options.model}")
+    private String embeddingModel;
+
     @Test
     void servesFrontendAndStatus() throws Exception {
+        org.junit.jupiter.api.Assertions.assertEquals("qwen-plus", chatModel);
+        org.junit.jupiter.api.Assertions.assertEquals("text-embedding-v3", embeddingModel);
         mockMvc.perform(get("/index.html"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Spring AI")));
         mockMvc.perform(get("/api/ai/status"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.mode").value("demo"));
+                .andExpect(jsonPath("$.mode").value("demo"))
+                .andExpect(jsonPath("$.provider").value("qwen"));
     }
 
     @Test

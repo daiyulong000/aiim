@@ -4,21 +4,25 @@ server:
 spring:
   application:
     name: aiim
+  # 默认加载本地配置 application-local.yml（已 gitignore，用于存放本机 QWEN_API_KEY）
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
   ai:
+    # Spring AI 2.1.1 无独立千问 Starter，使用 OpenAI 兼容模式对接阿里云千问
     openai:
-      api-key: ${OPENAI_API_KEY:}
-      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      api-key: ${QWEN_API_KEY:}
+      base-url: ${QWEN_BASE_URL:https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1}
       chat:
         options:
-          model: ${OPENAI_MODEL:gpt-4o-mini}
-    embedding:
-      options:
-        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+          model: ${QWEN_MODEL:qwen-plus}
+      embedding:
+        options:
+          model: ${QWEN_EMBEDDING_MODEL:text-embedding-v3}
 
 aiim:
   # true = 本地演示模型（无需有效 API Key 即可跑通全部 Spring AI 链路）
-  # false = 使用真实 OpenAI 兼容模型（需配置 OPENAI_API_KEY）
-  demo-mode: ${AIIM_DEMO_MODE:true}
+  # false = 使用真实千问模型（需配置 QWEN_API_KEY）
+  demo-mode: ${AIIM_DEMO_MODE:false}
   memory:
     window-size: 20
   rag:

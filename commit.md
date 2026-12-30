@@ -25,3 +25,16 @@
   - `src/test/java/`（新增）：`HotelServiceTest`、`HotelAiServiceTest`、`SpringAiFeaturesTest`，覆盖业务层、演示模型、向量检索与全端点。
 - 改动说明：按酒店业务场景系统实现 Spring AI 2.1.1 核心能力，并提供零构建静态前端与详细功能代码文档；默认演示模式保证无有效密钥亦可学习。
 - 验证结果：`mvn test` 全量通过（23/23）。
+
+## 2026-12-30 切换大模型为千问（Qwen）并隔离真实密钥
+- 改动位置：
+  - `src/main/resources/application.yml`：默认启用 `local` profile；模型配置全面改为千问 OpenAI 兼容模式（`QWEN_API_KEY`、`QWEN_BASE_URL` 默认千问端点、`QWEN_MODEL:qwen-plus`、`QWEN_EMBEDDING_MODEL:text-embedding-v3`），`aiim.demo-mode` 默认 `false`，移除硬编码密钥。
+  - `src/main/resources/application-local.yml`（新增，已 gitignore）：保存本机千问 API Key，不入库。
+  - `.gitignore`：新增 `src/main/resources/application-local.yml` 忽略规则。
+  - `controller/AiController.java`：`/api/ai/status` 新增 `provider=qwen`、`chatModel`、`embeddingModel` 字段，文案改为千问。
+  - `demo/LocalDemoChatModel.java`、`config/ChatClientConfig.java`：注释与提示文案由 OpenAI 切为千问。
+  - `README.md`、`docs/SPRING_AI_GUIDE.md`：更新千问模型说明、API Key 配置方式与模式切换。
+  - `src/test/java/com/example/aiim/config/QwenConfigurationTest.java`（新增）：校验千问默认配置与密钥不入库。
+  - `src/test/java/com/example/aiim/controller/SpringAiFeaturesTest.java`、`service/HotelAiServiceTest.java`、`AiimApplicationTests.java`：固定 `aiim.demo-mode=true` 保证离线测试确定性，并断言千问配置绑定。
+- 改动说明：项目接入千问真实模型（对话 `qwen-plus`、向量 `text-embedding-v3`），真实密钥移至 gitignored 本地配置，避免进入 Git 历史；单元测试保持离线确定性。
+- 验证结果：`mvn test` 全量通过（25/25）；启动应用实测 `/api/ai/status`、`/api/ai/chat`、`/api/ai/rag`、`/api/ai/stream`、`/api/ai/recommend`、`/api/ai/agent` 均返回 HTTP 200。

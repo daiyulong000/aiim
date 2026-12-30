@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 本地演示模型：无有效 API Key 时让全部 Spring AI 链路（ChatClient、Advisor、Memory、RAG、流式）可运行。
- * 切换到真实模型只需设置 OPENAI_API_KEY 并令 aiim.demo-mode=false。
+ * 切换到真实千问模型只需设置 QWEN_API_KEY 并令 aiim.demo-mode=false。
  */
 public class LocalDemoChatModel implements ChatModel {
 
@@ -69,6 +69,6 @@ public class LocalDemoChatModel implements ChatModel {
         }
         return "您好，我是云栖酒店 AI 顾问（本地演示模式）。关于「" + user
                 + "」：我们提供标准大床房、豪华江景房与亲子套房，含免费 WiFi 与停车。"
-                + "设置真实 OPENAI_API_KEY 并关闭 aiim.demo-mode 后即可切换到真实大模型。";
+                + "设置真实 QWEN_API_KEY 并关闭 aiim.demo-mode 后即可切换到千问大模型。";
     }
 }

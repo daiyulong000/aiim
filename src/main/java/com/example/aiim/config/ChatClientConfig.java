@@ -33,7 +33,7 @@ public class ChatClientConfig {
                 .build();
     }
 
-    /** RAG 向量库：本地 SimpleVectorStore，EmbeddingModel 由真实模型或演示模型提供 */
+    /** RAG 向量库：本地 SimpleVectorStore，EmbeddingModel 由千问 text-embedding-v3 或演示模型提供 */
     @Bean
     public VectorStore vectorStore(EmbeddingModel embeddingModel) {
         return SimpleVectorStore.builder(embeddingModel).build();

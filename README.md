@@ -17,17 +17,22 @@ mvn spring-boot:run
 
 打开浏览器访问 **http://localhost:8080**，即可在页面中逐项测试 8 个功能模块。
 
-默认开启 **演示模式**（`aiim.demo-mode=true`），无需 API Key 即可跑通全部 Spring AI 链路（ChatClient、SSE 流式、PromptTemplate、结构化输出、对话记忆、@Tool 工具调用、RAG 向量检索）。
+默认接入 **千问（Qwen）真实模型**，通过 Spring AI 的 OpenAI 兼容模式对接阿里云千问端点：
+- 对话模型：`qwen-plus`（可选 `qwen-max`、`qwen4-max`）
+- Embedding 模型：`text-embedding-v3`（可选 `text-embedding-v4`）
+- 端点：`https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1`
 
-切换到真实模型：
-
+**配置 API Key（二选一）**：
+1. 本机开发：在 `src/main/resources/application-local.yml`（已 gitignore，不会入库）填写 `spring.ai.openai.api-key`，开箱即用；
+2. 环境变量方式：
 ```cmd
-set OPENAI_API_KEY=你的真实密钥
-set AIIM_DEMO_MODE=false
+set QWEN_API_KEY=你的千问密钥
 mvn spring-boot:run
 ```
 
-可选环境变量：`OPENAI_BASE_URL`（兼容 OpenAI 协议的端点，如阿里云百炼）、`OPENAI_MODEL`、`OPENAI_EMBEDDING_MODEL`。
+可选环境变量：`QWEN_BASE_URL`、`QWEN_MODEL`、`QWEN_EMBEDDING_MODEL`；无密钥学习时可用 `set AIIM_DEMO_MODE=true` 切回本地演示模型（无需 API Key 即可跑通全部 Spring AI 链路）。
+
+查看当前模型与模式：`GET /api/ai/status`。
 
 ## 功能一览
 
